@@ -1,12 +1,11 @@
 import { build, normalizePath } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwind from '@tailwindcss/vite'
-import { existsSync, readFileSync, readdirSync, mkdirSync, copyFileSync } from 'node:fs'
+import { readFileSync, mkdirSync, copyFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
-const voices = resolve(root, '../src-tauri/resources/voices')
 const manifest = JSON.parse(readFileSync(resolve(root, 'manifest.json'), 'utf8'))
 mkdirSync(resolve(root, 'assets'), { recursive: true })
 copyFileSync(resolve(root, '../app-icon.svg'), resolve(root, 'assets/plugin.svg'))
@@ -26,8 +25,7 @@ const labels = [
 ]
 
 // 把离线语音编入沙箱脚本，避免外部请求和文件系统权限。
-const pcm = Object.fromEntries((existsSync(voices) ? readdirSync(voices) : []).filter(f => f.endsWith('.pcm'))
-  .map(f => [f, readFileSync(resolve(voices, f), 'base64')]))
+const pcm = JSON.parse(readFileSync(resolve(root, 'voices.json'), 'utf8'))
 await build({
   root, configFile: false, base: './', publicDir: false,
   define: { __PCM__: JSON.stringify(pcm) },

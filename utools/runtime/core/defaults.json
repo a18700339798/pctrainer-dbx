@@ -8,7 +8,7 @@
     "restSeconds": 15
   },
   "audio": {
-    "mode": "sound",
+    "mode": "voice",
     "volume": 65,
     "voiceEnabled": true,
     "voiceId": null,

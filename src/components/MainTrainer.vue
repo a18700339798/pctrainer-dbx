@@ -348,12 +348,18 @@ function startTime(value: string) {
         </section>
         <section class="card settings-card audio-card">
           <div class="card-top">
-            <h2>训练音效</h2>
+            <h2>语音与节拍</h2>
+            <span class="muted">内置三种合成女声 · 离线播放</span>
           </div>
+          <p class="section-description" role="status">
+            三种普通话合成女声均可离线播放。选择后可试听，保存后用于训练。
+          </p>
           <p v-if="audioStatus.message" class="audio-warning" role="status">{{ audioStatus.message }}</p>
           <div class="mode-picker">
             <button
               v-for="mode in [
+                { value: 'voice', label: '仅语音' },
+                { value: 'both', label: '语音 + 音效' },
                 { value: 'sound', label: '仅音效' },
                 { value: 'mute', label: '静音' },
               ]"
@@ -363,6 +369,27 @@ function startTime(value: string) {
               @click="settings.audio.mode = mode.value as typeof settings.audio.mode"
             >{{ mode.label }}</button>
           </div>
+          <label class="checkbox-row voice-switch">
+            <input v-model="settings.audio.voiceEnabled" type="checkbox" />开启语音播报
+            <span class="muted">关闭后保留当前模式的音效；静音模式关闭所有声音</span>
+          </label>
+          <label class="voice-choice">
+            <span>播报声音</span>
+            <select v-model="settings.audio.voiceId" :disabled="!audioStatus.ready || !speechMode || !settings.audio.voiceEnabled" aria-label="选择播报声音">
+              <option :value="null">默认 · 晓晓（自然）</option>
+              <option v-if="missingVoice" :value="settings.audio.voiceId">此前选择的语音不可用（将使用提示音）</option>
+              <option v-for="voice in audioStatus.voices" :key="voice.id" :value="voice.id">
+                {{ voice.id.startsWith('builtin:') ? '内置 · ' : '系统 · ' }}{{ voice.name }}
+              </option>
+            </select>
+          </label>
+          <label class="volume-row audio-control-row">
+            <span>语速</span>
+            <input v-model.number="settings.audio.rate" type="range" min="-10" max="10" step="1" aria-label="语速"
+              :disabled="builtinVoice || !speechMode || !settings.audio.voiceEnabled" />
+            <b>{{ builtinVoice ? (!settings.audio.voiceId || settings.audio.voiceId === 'builtin:xiaoxiao' ? '自然' : '舒缓') : `${settings.audio.rate > 0 ? '+' : ''}${settings.audio.rate}` }}</b>
+            <small class="muted">{{ builtinVoice ? '内置口令按固定语速播放；阶段切换即停止上段播报' : '负数慢 · 0 正常 · 正数快' }}</small>
+          </label>
           <label class="volume-row audio-control-row">
             <span>播放音量</span>
             <input v-model.number="settings.audio.volume" aria-label="播放音量" type="range" min="0" max="100" />
@@ -381,7 +408,7 @@ function startTime(value: string) {
           <div class="audio-preview-row">
             <button class="secondary" :disabled="busy || !connected || active || !audioStatus.ready || !effectMode || settings.audio.volume === 0"
               @click="command('preview_audio', { settings: settings.audio, kind: 'effect' })">试听音效 · 12 秒</button>
-            <span class="muted">{{ effectMode ? '仅试听所选音效：收紧 5 秒，停顿 1 秒，放松 5 秒，留白 1 秒' : '选择「仅音效」启用训练音效' }}</span>
+            <span class="muted">{{ effectMode ? '仅试听所选音效：收紧 5 秒，停顿 1 秒，放松 5 秒，留白 1 秒' : '选择「语音 + 音效」或「仅音效」启用训练音效' }}</span>
           </div>
           <div class="audio-preview-row">
             <button class="secondary" :disabled="busy || !connected || active || !audioStatus.ready || previewSilent"
@@ -389,7 +416,7 @@ function startTime(value: string) {
             <button class="text-button" :disabled="busy || !connected || active" @click="command('stop_audio_preview')">停止试听</button>
             <span class="muted">{{ active ? '训练期间暂停试听，避免干扰节奏' : previewSilent ? '当前设置为无声' : '试听无需保存；应用设置请点击下方保存' }}</span>
           </div>
-
+          <p class="section-description audio-description">仅播报训练阶段，不播数字倒计时。内置合成女声音频随程序提供，无需账号或联网。{{ inUtools ? '无需安装系统中文语音；音频资源缺失时提示修复并使用提示音。' : '系统语音不可用时自动改用提示音。' }}</p>
           <div class="rest-music-settings">
             <label class="checkbox-row">
               <input v-model="settings.audio.restMusic" type="checkbox" />组间休息播放轻柔钢琴
