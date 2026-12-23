@@ -1,0 +1,34 @@
+{
+  "training": {
+    "preparationSeconds": 5,
+    "contractionSeconds": 3,
+    "relaxationSeconds": 3,
+    "cycles": 20,
+    "sets": 5,
+    "restSeconds": 15
+  },
+  "audio": {
+    "mode": "sound",
+    "volume": 65,
+    "voiceEnabled": true,
+    "voiceId": null,
+    "rate": 0,
+    "restMusic": true,
+    "musicVolume": 35,
+    "cueStyle": "soft_steps"
+  },
+  "reminders": [
+    {
+      "time": "08:30",
+      "enabled": true
+    },
+    {
+      "time": "12:30",
+      "enabled": true
+    },
+    {
+      "time": "21:30",
+      "enabled": true
+    }
+  ]
+}

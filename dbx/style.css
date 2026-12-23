@@ -1,0 +1,15 @@
+.floating-document #app { display: grid; place-items: center; height: 100vh; background: #f5f8f7 !important; }
+.dbx-reminder {
+  position: fixed; z-index: 100; top: 16px; left: 50%; transform: translateX(-50%);
+  background: #174c3b; color: white; border-radius: 12px; padding: 14px 20px;
+  box-shadow: 0 6px 18px #18382f22; cursor: pointer;
+}
+@media (max-width: 780px) {
+  .utools-document body { min-width: 0; }
+  .utools-document .app-shell { grid-template-columns: 1fr; }
+  .utools-document aside { position: static; width: 100%; height: auto; padding: 10px; }
+  .utools-document aside nav { display: flex; margin: 0; flex-wrap: wrap; gap: 4px; }
+  .utools-document aside .brand, .utools-document aside footer { display: none; }
+  .utools-document main { grid-column: 1; } .utools-document .nav-text { display: inline; }
+  .utools-document .training-layout { grid-template-columns: 1fr; }
+}

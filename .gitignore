@@ -1,0 +1,6 @@
+node_modules/
+dbx/ui/
+dbx/assets/
+dbx/dist/
+.dbx-dev/
+*.log

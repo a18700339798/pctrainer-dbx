@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/t8y2/dbx/main/plugins/manifest.schema.json",
+  "manifest_version": 1,
+  "id": "com.zz.pctrainer",
+  "name": "PC肌训练助手",
+  "version": "1.0.0",
+  "publisher": "zz",
+  "description": "离线节奏训练、阶段音效、悬浮计时和本地记录。",
+  "icon": "assets/plugin.svg",
+  "engines": { "host_api": "1" },
+  "permissions": ["host.storage", "host.workbench"],
+  "entrypoints": { "ui": { "root": "ui", "entry": "ui/index.html" } },
+  "contributions": [
+    { "type": "workbench", "id": "com.zz.pctrainer.main", "label": "PC肌训练助手", "icon": "assets/plugin.svg" }
+  ]
+}

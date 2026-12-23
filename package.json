@@ -1,0 +1,20 @@
+{
+  "name": "pctrainer-dbx",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node dbx/build.mjs",
+    "package": "npm run build && npx --yes @dbx-app/plugin-cli@0.1.11 package dbx"
+  },
+  "dependencies": {
+    "vue": "3.5.47"
+  },
+  "devDependencies": {
+    "vite": "7.3.8",
+    "@vitejs/plugin-vue": "6.1.1",
+    "tailwindcss": "4.3.5",
+    "@tailwindcss/vite": "4.3.5"
+  }
+}

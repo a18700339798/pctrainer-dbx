@@ -1,0 +1,10 @@
+{
+  "name": "PC肌训练助手",
+  "description": "离线节奏训练、阶段音效、悬浮计时和本地记录。",
+  "permissions": [
+    "host.storage",
+    "host.workbench"
+  ],
+  "icon": "app-icon.svg",
+  "license": "MIT"
+}
