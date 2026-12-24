@@ -1,5 +1,5 @@
 import { Engine } from '../utools/runtime/engine.js'
-import { normalizeSettings, clone, validateAudio, phaseCue, reminderDue } from '../utools/runtime/model.js'
+import { normalizeSettings, clone, validateAudio, phaseCue, reminderDue, steps } from '../utools/runtime/model.js'
 import { AudioPlayer } from '../utools/runtime/audio.js'
 import manifest from './manifest.json'
 
@@ -94,16 +94,39 @@ async function tick() {
   if (!engine.active() && reminderDue(data.settings.reminders, minute)) reminder()
 }
 
+// 存储只用于校时。根据最近的检查点推算表盘，跨阶段也不等下一次写入。
+let frame, displaySteps, displayConfig
 async function refreshFloating() {
   const state = await host.storage.get(key)
-  const current = state?.snapshot || new Engine().snapshot(normalizeSettings({}).training)
-  if (current.status === 'running') {
-    const lag = Date.now() - state.savedAt
-    if (lag > 3500) current.status = 'paused'
-    else current.remainingMs = Math.max(0, current.remainingMs - Math.max(0, lag))
+  const base = state?.snapshot || new Engine().snapshot(normalizeSettings({}).training)
+  cancelAnimationFrame(frame)
+  if (base.status !== 'running' || !state.checkpoint) {
+    snapshot = base
+    emit('training-snapshot', snapshot)
+    return
   }
-  snapshot = current
-  emit('training-snapshot', current)
+  const config = JSON.stringify(base.config)
+  if (displayConfig !== config) {
+    displaySteps = steps(base.config)
+    displayConfig = config
+  }
+  const age = Math.max(0, Date.now() - state.savedAt)
+  const anchor = performance.now()
+  function draw() {
+    const lag = age + performance.now() - anchor
+    let index = state.checkpoint.stepIndex
+    let remaining = base.remainingMs - Math.min(lag, 3500)
+    while (remaining <= 0 && index + 1 < displaySteps.length) {
+      remaining += displaySteps[++index].durationMs
+    }
+    const step = displaySteps[index]
+    snapshot = { ...base, phase: step.phase, phaseDurationMs: step.durationMs,
+      cycle: step.cycle, set: step.set, remainingMs: Math.max(0, remaining),
+      status: lag >= 3500 ? 'paused' : 'running' }
+    emit('training-snapshot', snapshot)
+    if (lag < 3500) frame = requestAnimationFrame(draw)
+  }
+  draw()
 }
 
 export async function initialize() {
@@ -111,9 +134,13 @@ export async function initialize() {
   await host.ready
   if (host.capabilities?.storage === false || !host.storage?.get || !host.storage?.set) throw Error('请启用 DBX 插件存储。')
   floating = host.context?.surface === 'window'
-  canFloat = !!(host.capabilities?.floating && host.floating)
+  canFloat = !!host.capabilities?.floating && typeof host.floating?.beginDrag === 'function'
+    && typeof host.floating.endDrag === 'function'
   if (floating) {
     data = empty()
+    if (host.floating?.setSize) {
+      try { await host.floating.setSize(78, 78) } catch { /* 沿用宿主允许的窗口尺寸 */ }
+    }
     await refreshFloating()
     async function poll() {
       try { await refreshFloating() } catch (e) { report(e) }
@@ -137,7 +164,28 @@ export async function initialize() {
 }
 
 export async function startDragging() {
-  await host.floating.beginDrag()
+  // 宿主持续轮询鼠标，松手时必须主动停止。快速松手也要等开始请求完成。
+  const events = new AbortController()
+  const options = { capture: true, signal: events.signal }
+  const started = host.floating.beginDrag()
+  async function finish() {
+    events.abort()
+    try {
+      await started
+      await host.floating.endDrag({ snap: false })
+    } catch (error) { report(error) }
+  }
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture', 'pagehide']) {
+    window.addEventListener(type, finish, options)
+  }
+  window.addEventListener('blur', finish, { signal: events.signal })
+  window.addEventListener('pointermove', event => {
+    if (!(event.buttons & 1)) finish()
+  }, options)
+  try { await started } catch (error) {
+    events.abort()
+    throw error
+  }
 }
 
 export async function invoke(name, args = {}) {
@@ -149,7 +197,7 @@ export async function invoke(name, args = {}) {
     case 'open_main': return host.openWorkbench(contributionId, {})
     case 'hide_floating': return host.floating.close()
     case 'show_floating': return host.floating.open({ contributionId, title: manifest.name,
-      width: 88, height: 88, alwaysOnTop: true, skipTaskbar: true, resizable: false })
+      width: 78, height: 78, alwaysOnTop: true, skipTaskbar: true, resizable: false })
     case 'preview_notification': return reminder()
   }
   if (floating) throw Error('请在主工作台操作')

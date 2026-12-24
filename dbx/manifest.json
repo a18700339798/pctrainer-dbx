@@ -3,7 +3,7 @@
   "manifest_version": 1,
   "id": "com.zz.pctrainer",
   "name": "PC肌训练助手",
-  "version": "1.0.1",
+  "version": "1.0.4",
   "publisher": "zz",
   "description": "离线节奏训练、语音引导、悬浮计时和本地记录。",
   "icon": "assets/plugin.svg",

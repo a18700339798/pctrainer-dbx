@@ -23,7 +23,7 @@ function validateAudio(a) {
 function normalizeSettings(value, systemVoices = false) {
   const s = { ...clone(defaults), ...value, training: { ...defaults.training, ...value?.training }, audio: { ...defaults.audio, ...value?.audio } };
   // 保留既有内置音色标识；旧版系统声音标识回退到内置晓晓。
-  if (!systemVoices && typeof s.audio.voiceId === 'string' && !['builtin:xiaoxiao', 'builtin:xiaoyi', 'builtin:xiaobei'].includes(s.audio.voiceId)) s.audio.voiceId = null;
+  if (!systemVoices && typeof s.audio.voiceId === 'string' && !['builtin:xiaoxiao', 'builtin:xiaoyi', 'builtin:hsiaochen'].includes(s.audio.voiceId)) s.audio.voiceId = null;
   validateConfig(s.training); validateAudio(s.audio);
   delete s.font; // 忽略旧版本保存的字体偏好。
   if (!Array.isArray(s.reminders) || s.reminders.length > limits.maxReminders) throw new Error('设置无效');

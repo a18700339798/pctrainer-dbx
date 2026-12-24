@@ -1,17 +1,26 @@
 import { build, normalizePath } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwind from '@tailwindcss/vite'
-import { readFileSync, mkdirSync, copyFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, mkdirSync, copyFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
+const voices = resolve(root, '../src-tauri/resources/voices')
 const manifest = JSON.parse(readFileSync(resolve(root, 'manifest.json'), 'utf8'))
 mkdirSync(resolve(root, 'assets'), { recursive: true })
 copyFileSync(resolve(root, '../app-icon.svg'), resolve(root, 'assets/plugin.svg'))
 
 // 仅转换 DBX 构建中的组件副本。文案变更时要求重新核对宿主行为。
 const labels = [
+  ["phaseTitle || '准备'", "snapshot.status === 'idle' ? '准备倒计时' : phaseTitle || '准备'"],
+  ['<div class="training-progress">', `<p class="dbx-guidance">{{
+    snapshot.status === 'paused' ? '休息一下，准备好再继续'
+    : snapshot.status === 'completed' ? '本次训练完成，辛苦了'
+    : snapshot.status === 'stopped' ? '每一次练习都算数，按自己的节奏来'
+    : active ? '跟着水位起落，保持自然呼吸'
+    : '放松肩膀，按自己的节奏开始'
+  }}</p><div class="training-progress">`],
   ['uTools 插件 · 离线运行', 'DBX 插件 · 离线运行'],
   ['v1.0.0', 'v' + manifest.version],
   ['持续训练时建议将插件分离为独立窗口。插件结束运行后训练会暂停，再次打开可继续；提醒仅在插件运行期间生效。', '训练时请保留此标签页，悬浮窗仅显示进度。关闭后可从最近保存的进度继续。'],
@@ -25,7 +34,8 @@ const labels = [
 ]
 
 // 把离线语音编入沙箱脚本，避免外部请求和文件系统权限。
-const pcm = JSON.parse(readFileSync(resolve(root, 'voices.json'), 'utf8'))
+const pcm = Object.fromEntries((existsSync(voices) ? readdirSync(voices) : []).filter(f => f.endsWith('.pcm'))
+  .map(f => [f, readFileSync(resolve(voices, f), 'base64')]))
 await build({
   root, configFile: false, base: './', publicDir: false,
   define: { __PCM__: JSON.stringify(pcm) },

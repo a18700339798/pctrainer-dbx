@@ -181,7 +181,9 @@ td:first-child { color: #425f4c; }
 .floating-shell:active { cursor: grabbing; }
 .floating-shell:focus-visible { outline: 2px solid #368a71; outline-offset: 2px; }
 .floating-shell .dial-compact { width: 72px; height: 72px; margin: 0; padding: 3px; box-shadow: 0 2px 5px #233f2b15; }
-.dial-compact .dial-vessel { inset: 3px; }
+.floating-progress { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 4; pointer-events: none; }
+.floating-progress circle:last-child { transition: stroke-dashoffset .12s linear; }
+.dial-compact .dial-vessel { inset: 5px; }
 .dial-compact .dial-wave { height: 8px; }
 .floating-shell .dial-compact .dial-content strong { font-size: 22px; letter-spacing: -.5px; line-height: 1; }
 .floating-shell .dial-paused { border-color: #cbb681; }

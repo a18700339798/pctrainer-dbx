@@ -352,7 +352,7 @@ function startTime(value: string) {
             <span class="muted">内置三种合成女声 · 离线播放</span>
           </div>
           <p class="section-description" role="status">
-            三种普通话合成女声均可离线播放。选择后可试听，保存后用于训练。
+            晓晓、晓伊为普通话女声，晓臻带台湾口音。晓晓使用最初试听原声，另外两位采用接近的舒缓节奏。选择后可试听，保存后用于训练。
           </p>
           <p v-if="audioStatus.message" class="audio-warning" role="status">{{ audioStatus.message }}</p>
           <div class="mode-picker">
@@ -376,7 +376,7 @@ function startTime(value: string) {
           <label class="voice-choice">
             <span>播报声音</span>
             <select v-model="settings.audio.voiceId" :disabled="!audioStatus.ready || !speechMode || !settings.audio.voiceEnabled" aria-label="选择播报声音">
-              <option :value="null">默认 · 晓晓（自然）</option>
+              <option :value="null">默认 · 晓晓（原版）</option>
               <option v-if="missingVoice" :value="settings.audio.voiceId">此前选择的语音不可用（将使用提示音）</option>
               <option v-for="voice in audioStatus.voices" :key="voice.id" :value="voice.id">
                 {{ voice.id.startsWith('builtin:') ? '内置 · ' : '系统 · ' }}{{ voice.name }}
@@ -387,7 +387,7 @@ function startTime(value: string) {
             <span>语速</span>
             <input v-model.number="settings.audio.rate" type="range" min="-10" max="10" step="1" aria-label="语速"
               :disabled="builtinVoice || !speechMode || !settings.audio.voiceEnabled" />
-            <b>{{ builtinVoice ? (!settings.audio.voiceId || settings.audio.voiceId === 'builtin:xiaoxiao' ? '自然' : '舒缓') : `${settings.audio.rate > 0 ? '+' : ''}${settings.audio.rate}` }}</b>
+            <b>{{ builtinVoice ? (!settings.audio.voiceId || settings.audio.voiceId === 'builtin:xiaoxiao' ? '原版' : '舒缓') : `${settings.audio.rate > 0 ? '+' : ''}${settings.audio.rate}` }}</b>
             <small class="muted">{{ builtinVoice ? '内置口令按固定语速播放；阶段切换即停止上段播报' : '负数慢 · 0 正常 · 正数快' }}</small>
           </label>
           <label class="volume-row audio-control-row">

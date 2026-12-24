@@ -6,6 +6,7 @@ import TrainingDial from "./TrainingDial.vue";
 const {
   config,
   snapshot,
+  progress,
   error,
   phaseTitle,
   command,
@@ -57,6 +58,12 @@ function endPress(event: PointerEvent) {
     @keydown.esc.prevent="command('hide_floating')"
   >
     <TrainingDial :snapshot="snapshot" :preparation-seconds="config.preparationSeconds" :title="phaseTitle || '准备'" compact />
+    <svg class="floating-progress" viewBox="0 0 72 72" role="progressbar"
+      aria-label="本次训练进度" :aria-valuenow="Math.floor(progress)">
+      <circle cx="36" cy="36" r="34" stroke="#dceae5" />
+      <circle cx="36" cy="36" r="34" stroke="#21876d" transform="rotate(-90 36 36)"
+        pathLength="100" stroke-dasharray="100" :stroke-dashoffset="100 - progress" />
+    </svg>
     <button
       class="floating-close"
       type="button"

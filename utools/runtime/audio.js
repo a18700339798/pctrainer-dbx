@@ -3,9 +3,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { render } = require('./synthesis');
 const voices = [
-  { id: 'builtin:xiaoxiao', name: '晓晓 · 女声 · 普通话 · 自然', language: 'zh-CN', isChinese: true },
+  { id: 'builtin:xiaoxiao', name: '晓晓 · 女声 · 普通话 · 原版', language: 'zh-CN', isChinese: true },
   { id: 'builtin:xiaoyi', name: '晓伊 · 女声 · 普通话 · 舒缓', language: 'zh-CN', isChinese: true },
-  { id: 'builtin:xiaobei', name: '晓贝 · 女声 · 普通话 · 舒缓', language: 'zh-CN', isChinese: true },
+  { id: 'builtin:hsiaochen', name: '晓臻 · 女声 · 台湾口音 · 舒缓', language: 'zh-TW', isChinese: true },
 ];
 const clips = ['ready', 'contract', 'relax', 'rest', 'rest-end', 'set-end', 'completed'];
 /** 音频源随阶段停止，主界面与悬浮窗不重复播放。@author zz */

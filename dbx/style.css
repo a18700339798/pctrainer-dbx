@@ -1,4 +1,8 @@
-.floating-document #app { display: grid; place-items: center; height: 100vh; background: #f5f8f7 !important; }
+.floating-document #app { display: grid; place-items: center; height: 100vh; }
+.floating-document .floating-shell { margin: 0; }
+.floating-document .floating-close { top: -1px; right: -1px; width: 20px; height: 20px; z-index: 1; }
+.floating-document .floating-shell .dial-compact { box-shadow: none; }
+.floating-document .dial-running .dial-water { transition: background .25s; }
 .dbx-reminder {
   position: fixed; z-index: 100; top: 16px; left: 50%; transform: translateX(-50%);
   background: #174c3b; color: white; border-radius: 12px; padding: 14px 20px;
@@ -12,4 +16,50 @@
   .utools-document aside .brand, .utools-document aside footer { display: none; }
   .utools-document main { grid-column: 1; } .utools-document .nav-text { display: inline; }
   .utools-document .training-layout { grid-template-columns: 1fr; }
+}
+
+.dbx-guidance { display: none; }
+@media (min-width: 781px) {
+  .utools-document .training-card {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(18px, 2vw, 30px);
+    container-type: inline-size;
+  }
+  .utools-document .training-dial:not(.dial-compact) {
+    margin: auto;
+    box-shadow: 0 0 0 10px #f6faf8, 0 0 0 11px #eaf4ef, 0 0 0 22px #fafcfb;
+  }
+  .utools-document .training-card .card-top { margin-bottom: 42px; }
+  .utools-document .training-card .dial-content strong { font-size: 56px; }
+  .utools-document .training-card .phase-label { font-size: 14px; }
+  .utools-document .training-card .dial-detail { font-size: 11px; }
+  .dbx-guidance {
+    display: block;
+    text-align: center;
+    margin: 44px auto auto;
+    font-size: 14px;
+    letter-spacing: 1px;
+    color: #527566;
+  }
+  .utools-document .training-card :is(.subtle-text, .training-progress > div:first-child) { font-size: 12px; }
+  .utools-document .training-card :is(.training-progress, .training-actions, .start-button) {
+    width: 100%;
+    max-width: 420px;
+    margin: 20px auto 0;
+  }
+  .utools-document .training-card .progress-track { height: 6px; }
+  .utools-document .training-card .primary { font-size: 15px; min-height: 44px; }
+}
+@container (min-width: 440px) {
+  .training-dial::before, .training-dial::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 25px);
+    width: min(155px, 50cqw - 137px);
+    height: 50px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 156 50' fill='none' stroke='%236fb99e' stroke-width='4' stroke-linecap='round'%3E%3Cpath opacity='.25' d='M4 24v2M16 22v6M28 20v10M40 23v4M52 18v14'/%3E%3Cpath opacity='.48' d='M64 12v26M76 5v40M88 14v22M100 20v10M112 16v18M124 20v10M136 22v6M148 24v2'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .training-dial::before { right: calc(100% + 40px); }
+  .training-dial::after { left: calc(100% + 40px); transform: scaleX(-1); }
 }
